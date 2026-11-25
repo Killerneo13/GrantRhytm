@@ -1,0 +1,29 @@
+/* Дизайн-токены Qadam. Tailwind ссылается на эти переменные (tailwind.config.js). */
+:root {
+  --bg: #F7F9FE;
+  --bg-hero: #EEF3FD;
+  --surface: #FFFFFF;
+  --ink: #0E1220;
+  --text: #3F4660;
+  --muted: #6B7290;
+  --line: #DDE3F0;
+  --primary: #2456E5;
+  --primary-dark: #102F8C;
+  --primary-soft: #DCE6FB;
+  --green: #A9E5A1;
+  --green-ink: #1F5A1C;
+  --olive-soft: #E7F0D2;
+  --olive-line: #C6D79B;
+  --yellow-soft: #FFF2CC;
+  --yellow-line: #F0D27E;
+  --yellow-ink: #6A4D00;
+  --lavender: #EFEAFB;
+  --purple: #6B4FA8;
+  --red: #D93F45;
+  --red-soft: #FDECEC;
+
+  --radius-card: 20px;
+  --radius-input: 12px;
+  --shadow-accent: 8px 8px 0 0 #C9D8F7;
+  --focus-ring: 0 0 0 3px #FFFFFF, 0 0 0 5px var(--primary);
+}

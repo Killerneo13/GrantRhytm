@@ -1,0 +1,160 @@
+# 9. Frontend на React
+
+!!! info "Зачем это нужно"
+    Frontend — то, что видит ученик. Он не хранит данные и не принимает решений: всё берёт из API и показывает. В этой главе — как устроены страницы, компоненты, загрузка данных, состояние плеера и дизайн-система.
+
+## 9.1 Стек и запуск
+
+| Библиотека | Зачем |
+|---|---|
+| React 18 + TypeScript | компоненты и строгие типы (ошибки находятся при сборке, а не у ученика) |
+| Vite | dev-сервер с мгновенной перезагрузкой и сборка в `frontend/dist` |
+| React Router 6 | адреса страниц (`/dashboard`, `/questions/:id` …) |
+| TanStack Query | запросы к API, кэш, повторная загрузка, состояния загрузки/ошибки |
+| Zustand | маленькие глобальные хранилища: сеанс, уведомления, состояние плеера теста |
+| Tailwind CSS | стили утилитами; все цвета — CSS-переменные дизайн-системы |
+| Recharts | графики (точность по доменам, отчёт теста) |
+| DOMPurify + KaTeX | безопасный HTML вопросов и формулы |
+| react-markdown (+ remark-gfm, remark-math, rehype-katex) | уроки в Markdown с таблицами и формулами |
+| @fontsource | шрифты Inter, Inter Tight, Fraunces лежат локально — без CDN |
+
+```bash
+cd frontend
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Vite запускается на `http://localhost:5173` и проксирует `/api` на FastAPI (`vite.config.ts`). Для браузера сайт и API живут на одном адресе, поэтому cookie и CORS работают без дополнительных настроек.
+
+## 9.2 Структура `frontend/src`
+
+```
+src/
+├── main.tsx              точка входа: QueryClient, Router, восстановление сеанса
+├── app/                  brand.ts (название/слоган), router.tsx (все маршруты), queryClient.ts
+├── api/                  client.ts (fetch + токены + refresh), types.ts (типы ответов API)
+├── styles/               tokens.css (дизайн-токены), index.css (база, шрифты, компоненты)
+├── components/
+│   ├── ui/               дизайн-система: Button, Card, Pill, Badge, Input, Select, Checkbox, Tabs,
+│   │                     Modal, Drawer, Tooltip, ProgressRing, ProgressBar, Skeleton, EmptyState,
+│   │                     Toast, DataTable, Pagination
+│   ├── layout/           PublicLayout (шапка+футер), AppLayout (сайдбар), Logo
+│   ├── player/           плеер вопросов (фаза 4)
+│   └── HtmlContent.tsx   DOMPurify + KaTeX
+├── features/             логика по разделам: auth (сеанс, охрана маршрутов), dashboard (виджеты) …
+├── pages/                страницы — по одной на маршрут
+└── lib/                  мелкие помощники: cn, format, useMediaQuery
+```
+
+## 9.3 Маршруты
+
+| Путь | Страница | Доступ |
+|---|---|---|
+| `/` | лендинг | все |
+| `/login`, `/register` | вход, регистрация в 3 шага | только гости (`GuestOnly`) |
+| `/dashboard` | дашборд | вошедшие (`RequireAuth`) |
+
+Остальные страницы добавляются в следующих фазах (таблица дополняется по мере работы). Тяжёлые страницы загружаются лениво (`lazy(() => import(...))`): первая загрузка лендинга не тянет код графиков дашборда.
+
+Охрана маршрутов (`features/auth/guards.tsx`): `RequireAuth` показывает спиннер, пока сеанс восстанавливается, и перенаправляет гостя на `/login`, запоминая, куда он шёл (`state.from`). `RequireAdmin` пускает только `role === "admin"`. Это удобство для интерфейса, а настоящая защита — на сервере (зависимости FastAPI).
+
+## 9.4 Сеанс и запросы к API
+
+`api/client.ts` — единственное место, где вызывается `fetch`:
+
+```ts
+let accessToken: string | null = null;           // только в памяти
+
+export async function api<T>(path: string, options: RequestOptions = {}, retried = false): Promise<T> {
+  ...
+  if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const response = await fetch(`${API_BASE}${path}${buildQuery(query)}`, { method, headers, body, credentials: "include" });
+
+  if (response.status === 401 && auth && !retried && !path.startsWith("/auth/")) {
+    const refreshed = await refreshAccessToken();   // POST /auth/refresh по httpOnly-cookie
+    if (refreshed) return api<T>(path, options, true);
+    onAuthLost();                                     // сеанс потерян → на страницу входа
+  }
+  if (!response.ok) throw await parseError(response); // ApiError с code/message/details
+  ...
+}
+```
+
+- Access-токен не хранится в `localStorage`: вредный скрипт на странице не сможет его забрать надолго.
+- Когда токен истекает (30 минут), клиент сам получает новый через refresh-cookie и повторяет запрос — ученик ничего не замечает.
+- `refreshAccessToken` — «один на всех»: если 401 пришло сразу трём запросам, refresh отправляется один раз.
+- После перезагрузки страницы токена в памяти нет. `useAuth.bootstrap()` (`features/auth/authStore.ts`) вызывает `/auth/refresh` и восстанавливает сеанс. Чтобы не делать этот запрос у каждого гостя, в `localStorage` хранится несекретный флаг `qadam.session = "1"` — «в этом браузере был вход».
+
+**TanStack Query** управляет данными страниц:
+
+```tsx
+const { data: d, isLoading, isError, error, refetch } = useQuery({
+  queryKey: ["dashboard"],
+  queryFn: () => api<DashboardData>("/stats/dashboard"),
+});
+if (isLoading) return <DashboardSkeleton />;
+if (isError || !d) return <ErrorState message={errorMessage(error)} onRetry={() => refetch()} />;
+```
+
+- `queryKey` — ключ кэша: при возврате на дашборд данные показываются мгновенно из кэша и тихо обновляются.
+- Каждая страница обрабатывает три состояния: загрузка (скелетоны), ошибка (`ErrorState` с кнопкой «Try again»), пусто (`EmptyState`).
+- Изменения (вход, ответ на вопрос) — через `useMutation`; после успеха нужные ключи кэша инвалидируются.
+
+## 9.5 Дизайн-система
+
+Все цвета — CSS-переменные в `src/styles/tokens.css`, Tailwind ссылается на них (`tailwind.config.js`):
+
+```js
+colors: {
+  bg: "var(--bg)", ink: "var(--ink)", primary: { DEFAULT: "var(--primary)", dark: "var(--primary-dark)", soft: "var(--primary-soft)" },
+  ...
+}
+```
+
+Поэтому цвет меняется в одном месте, а в разметке пишется смысл: `bg-primary-soft text-primary`.
+
+| Элемент | Как сделан |
+|---|---|
+| Заголовки | Inter Tight 800, `letter-spacing: -0.04em`, `line-height: 1.02`, H1 до 72px (`clamp`) |
+| Eyebrow | класс `.eyebrow`: 12px, UPPERCASE, `letter-spacing: 0.14em`, вес 600 |
+| Карточка-акцент | `.card-accent`: обводка 1.5px ink и тень `8px 8px 0 #C9D8F7` |
+| Главная кнопка | `Button variant="primary" arrow`: синяя пилюля, `border-bottom: 4px` primary-dark, при нажатии `translate-y-[2px]`, стрелка «→» |
+| Вторичная / акцентная | контурная пилюля ink / зелёная пилюля со стрелкой «↗» |
+| Бейджи сложности | `DifficultyBadge`: Easy зелёный, Medium жёлтый, Hard красный |
+| Пилюли статуса | `Pill dot` → «● Due today» |
+| Callout | `.callout` и `blockquote` в уроках: olive-soft фон, olive-line обводка, глиф ✦ |
+| Глиф `Aa` | шрифт Fraunces (`font-serif`) |
+
+Доступность: видимый focus-ring (`:focus-visible` из токена `--focus-ring`), роли `tablist`/`radiogroup`/`dialog`/`progressbar`, подписи `aria-label` у графиков, Escape закрывает модальные окна, вкладки переключаются стрелками, контраст текста — тёмный `--ink`/`--text` на светлом фоне. Анимации отключаются при `prefers-reduced-motion`.
+
+Адаптивность от 360px: сайдбар на телефоне превращается в `Drawer` по кнопке «Menu», сетки складываются в одну колонку, на графике доменов вместо длинных названий показываются коды (`INI`, `ALG`). Проверка: Playwright-скрипт снимает страницы на ширине 375px и ищет горизонтальную прокрутку.
+
+## 9.6 Лендинг и регистрация
+
+- Hero: заголовок «Your SAT score, one **step** at a time.» (слово *step* выделено синим), карточка-акцент «Start your plan» с пилюлями дат SAT (`GET /public/sat-dates`) — выбранная дата передаётся в `/register?sat_date=…`.
+- Полоса живых цифр и 8 карточек тем — из `GET /public/overview` (число вопросов навыка, средняя точность всех учеников, число учеников).
+- Регистрация — анкета из трёх шагов: дата SAT (пилюли + Other + Not sure), текущий и целевой балл (ползунки 400–1600, шаг 10), цель одним предложением + имя/email/пароль. Часовой пояс берётся из браузера (`Intl.DateTimeFormat().resolvedOptions().timeZone`).
+
+## 9.7 Дашборд
+
+Один запрос `GET /stats/dashboard` → 12 виджетов (`features/dashboard/widgets.tsx`): кольцо прогноза с отметкой цели (`ProgressRing`), обратный отсчёт, стрик, дневная цель, слова к повторению, XP и место за неделю, точность по доменам (Recharts `BarChart`), три слабых навыка с кнопкой «Practice now», тепловая карта 29 навыков (цвет по точности: < 50 % красный, 50–69 % жёлтый, ≥ 70 % зелёный), календарь активности за 12 недель, последние сессии.
+
+## Проверь себя
+
+??? question "1. Почему access-токен хранится в памяти, а не в localStorage?"
+    `localStorage` доступен любому JavaScript на странице: при XSS-уязвимости токен украдут и смогут использовать. Переменная в памяти исчезает при закрытии вкладки, а долгоживущий refresh-токен лежит в httpOnly-cookie, которую JavaScript не видит вообще.
+
+??? question "2. Что происходит, когда access-токен истёк во время работы?"
+    Сервер отвечает 401. `api()` вызывает `/auth/refresh` (браузер сам отправит cookie), получает новый токен и повторяет исходный запрос. Если refresh не удался — сеанс очищается и пользователь попадает на страницу входа.
+
+??? question "3. Зачем TanStack Query, если можно вызвать fetch в useEffect?"
+    TanStack Query даёт кэш по ключу, состояния `isLoading/isError`, повтор при сбое сети, отмену устаревших запросов и инвалидацию после изменений. Вручную это пришлось бы писать на каждой странице.
+
+??? question "4. Где меняется основной цвет сайта?"
+    В одном месте — переменная `--primary` в `src/styles/tokens.css`. Tailwind и все компоненты ссылаются на неё.

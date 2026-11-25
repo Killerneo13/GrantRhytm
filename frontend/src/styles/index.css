@@ -1,0 +1,79 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/inter-tight/700.css";
+@import "@fontsource/inter-tight/800.css";
+@import "@fontsource/fraunces/600.css";
+@import "katex/dist/katex.min.css";
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; }
+  h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+  h2 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); }
+  h3 { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.2; }
+  a { @apply text-primary; }
+  :focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 8px; }
+  ::selection { background: var(--primary-soft); }
+}
+
+@layer components {
+  .eyebrow { @apply text-xs font-semibold uppercase text-muted; letter-spacing: 0.14em; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .card { @apply rounded-card border border-line bg-surface; }
+  .card-accent { @apply rounded-card bg-surface; border: 1.5px solid var(--ink); box-shadow: var(--shadow-accent); }
+  .callout { @apply rounded-card border px-5 py-4; background: var(--olive-soft); border-color: var(--olive-line); color: var(--ink); }
+  .input {
+    @apply w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-ink placeholder:text-muted;
+    transition: border-color 0.15s;
+  }
+  .input:focus { border-color: var(--primary); }
+  .input[aria-invalid="true"] { border-color: var(--red); }
+  .link-arrow { @apply font-semibold text-ink no-underline hover:text-primary; }
+}
+
+/* HTML вопросов и уроков */
+.prose-q { @apply text-ink; font-size: 1.05rem; line-height: 1.65; }
+.prose-q p { margin: 0 0 0.75em; }
+.prose-q p:last-child { margin-bottom: 0; }
+.prose-q ul { list-style: disc; padding-left: 1.4em; margin: 0.4em 0 0.8em; }
+.prose-q ol { list-style: decimal; padding-left: 1.4em; margin: 0.4em 0 0.8em; }
+.prose-q table { border-collapse: collapse; margin: 0.6em 0 1em; font-size: 0.95rem; }
+.prose-q caption { @apply text-sm text-muted; caption-side: top; text-align: left; padding-bottom: 0.35em; }
+.prose-q th, .prose-q td { border: 1px solid var(--line); padding: 0.4em 0.75em; text-align: left; }
+.prose-q th { background: var(--bg); font-weight: 600; }
+.prose-q svg { max-width: 100%; height: auto; color: var(--ink); }
+.prose-q mark, mark.hl { background: #FFE58A; color: inherit; border-radius: 2px; padding: 0 1px; }
+
+.prose-lesson { @apply text-text; font-size: 1.05rem; line-height: 1.7; }
+.prose-lesson h2 { @apply mt-8 mb-3 text-2xl; }
+.prose-lesson h3 { @apply mt-6 mb-2 text-lg; }
+.prose-lesson p { margin: 0 0 0.9em; }
+.prose-lesson strong { @apply text-ink; }
+.prose-lesson ul { list-style: disc; padding-left: 1.4em; margin-bottom: 1em; }
+.prose-lesson ol { list-style: decimal; padding-left: 1.4em; margin-bottom: 1em; }
+.prose-lesson li { margin: 0.25em 0; }
+.prose-lesson table { width: 100%; border-collapse: collapse; margin: 0.8em 0 1.2em; font-size: 0.95rem; display: block; overflow-x: auto; }
+.prose-lesson th, .prose-lesson td { border: 1px solid var(--line); padding: 0.45em 0.8em; text-align: left; }
+.prose-lesson th { background: var(--bg-hero); color: var(--ink); }
+.prose-lesson code { background: var(--bg-hero); padding: 0.1em 0.35em; border-radius: 6px; font-size: 0.92em; }
+.prose-lesson blockquote {
+  margin: 1.2em 0; padding: 0.9em 1.2em; border-radius: var(--radius-card);
+  background: var(--olive-soft); border: 1px solid var(--olive-line); color: var(--ink);
+}
+.prose-lesson blockquote p:last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
