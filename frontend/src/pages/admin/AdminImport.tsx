@@ -43,7 +43,7 @@ function ReportView({ report }: { report: ImportReport }) {
       {report.preview.length > 0 && (
         <div>
           <p className="eyebrow mb-2">Preview (first {report.preview.length} valid rows)</p>
-          <div className="overflow-x-auto rounded-input border border-line">
+          <div className="relative overflow-x-auto rounded-input border border-line">
             <table className="w-full text-left text-xs">
               <thead className="bg-bg uppercase text-muted"><tr>{previewKeys.map((k) => <th key={k} className="px-3 py-2">{k}</th>)}</tr></thead>
               <tbody>{report.preview.map((row, i) => <tr key={i} className="border-t border-line">{previewKeys.map((k) => <td key={k} className="max-w-[260px] truncate px-3 py-2">{String(row[k] ?? "")}</td>)}</tr>)}</tbody>

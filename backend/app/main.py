@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -55,6 +55,14 @@ def create_app() -> FastAPI:
     )
     register_exception_handlers(app)
 
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next) -> Response:
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")        # не угадывать тип файла
+        response.headers.setdefault("X-Frame-Options", "DENY")                  # нельзя встроить сайт в чужой iframe
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
     api = APIRouter(prefix=API_PREFIX)
     for module in (auth, taxonomy, questions, practice, mock_tests, vocab, lessons, stats, tools, admin, public, health):
         api.include_router(module.router)
@@ -73,7 +81,7 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
     if (dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
-    @app.get("/{full_path:path}", include_in_schema=False)
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def spa(full_path: str) -> FileResponse:
         if full_path.startswith(API_PREFIX.lstrip("/")):
             raise NotFound(f"API route /{full_path} not found")

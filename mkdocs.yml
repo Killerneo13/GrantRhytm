@@ -40,13 +40,20 @@ plugins:
         - en
 nav:
   - "1. Введение": index.md
+  - "2. Быстрый старт": 02-quickstart.md
   - "3. Архитектура": 03-architecture.md
   - "4. БД: модель данных": 04-database-model.md
   - "5. БД: продвинутые объекты": 05-database-advanced.md
   - "6. Работа в pgAdmin 4": 06-pgadmin.md
+  - "7. Выбор СУБД": 07-dbms-choice.md
   - "8. Backend": 08-backend.md
   - "9. Frontend": 09-frontend.md
   - "10. Алгоритмы": 10-algorithms.md
   - "11. Импорт данных": 11-import.md
+  - "12. Безопасность": 12-security.md
+  - "13. Тестирование": 13-testing.md
+  - "14. Вопросы к защите": 14-defense-questions.md
+  - "15. Глоссарий": 15-glossary.md
+  - "Презентация (қазақша)": presentation_kk.md
   - "Принятые решения": decisions.md
   - "Журнал изменений": changelog.md

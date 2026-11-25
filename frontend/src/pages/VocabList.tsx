@@ -43,7 +43,7 @@ export default function VocabList() {
   return (
     <div>
       <Link to="/vocab" className="text-sm font-semibold no-underline">← All lists</Link>
-      <PageHeader eyebrow="Vocabulary list" title={data?.list.title ?? "…"}>
+      <PageHeader eyebrow="Vocabulary list" title={data?.list.title ?? (isError ? "List unavailable" : "…")}>
         {data?.list.description}
       </PageHeader>
       <Tabs
