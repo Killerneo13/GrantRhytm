@@ -439,3 +439,155 @@ export interface ScoreEstimate {
   threshold: number;
   note: string;
 }
+
+export interface LessonCard {
+  slug: string;
+  title: string;
+  glyph: string;
+  summary: string;
+  section_code: SectionCode | null;
+  skill_code: string | null;
+  skill_name: string | null;
+  question_count: number;
+  solved: number;
+  skill_accuracy_pct: number | null;
+}
+
+export interface Lesson extends LessonCard {
+  content_md: string;
+  why_md: string | null;
+  questions: QuestionDetail[];
+  prev_slug: string | null;
+  next_slug: string | null;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: number;
+  full_name: string;
+  weekly_xp: number;
+  total_xp: number;
+  is_me: boolean;
+}
+
+export interface Leaderboard {
+  week_starts_at: string | null;
+  refreshed_at: string | null;
+  entries: LeaderboardEntry[];
+  me: LeaderboardEntry | null;
+}
+
+export interface StudyPlan {
+  sat_date: string | null;
+  days_left: number | null;
+  horizon_days: number;
+  baseline_score: number;
+  target_score: number;
+  gap: number;
+  daily_questions: number;
+  daily_words: number;
+  words_left: number;
+  focus_skills: (WeakSkill & { exam_weight: number; priority: number })[];
+  weeks: { week: number; starts_on: string; ends_on: string; focus: string[]; questions_goal: number; words_goal: number; mock_test: boolean; note: string }[];
+  assumptions: string[];
+}
+
+export interface ImportReport {
+  job_id: number | null;
+  kind: "questions" | "vocab";
+  filename: string;
+  dry_run: boolean;
+  status: string;
+  rows_total: number;
+  rows_valid: number;
+  rows_failed: number;
+  inserted: number;
+  updated: number;
+  columns_found: string[];
+  columns_mapped: Record<string, string | null>;
+  missing_required: string[];
+  errors: { row: number; field: string | null; message: string }[];
+  preview: Record<string, unknown>[];
+}
+
+export interface ImportJob {
+  id: number;
+  kind: string;
+  filename: string;
+  is_dry_run: boolean;
+  status: string;
+  rows_total: number;
+  rows_inserted: number;
+  rows_updated: number;
+  rows_failed: number;
+  errors: { row: number; field: string | null; message: string }[];
+  created_by_name: string | null;
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface AdminChoice { label: string; content_html: string; is_correct: boolean }
+
+export interface AdminQuestion {
+  id: number;
+  external_id: string | null;
+  skill: SkillRef;
+  difficulty: Difficulty;
+  qtype: QType;
+  stimulus_html: string | null;
+  stem_html: string;
+  explanation_html: string | null;
+  spr_answers: string[] | null;
+  source: Source;
+  is_active: boolean;
+  choices: AdminChoice[];
+  attempts: number;
+  accuracy_pct: number | null;
+  created_at: string;
+  updated_at: string;
+  audit: { id: number; action: string; changed_by_name: string | null; changed_at: string; changes: Record<string, { old: unknown; new: unknown }> }[];
+}
+
+export interface AdminQuestionRow {
+  id: number;
+  external_id: string | null;
+  skill: SkillRef;
+  difficulty: Difficulty;
+  qtype: QType;
+  source: Source;
+  is_active: boolean;
+  preview: string;
+  attempts: number;
+  updated_at: string;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  full_name: string;
+  role: "student" | "admin";
+  is_active: boolean;
+  xp: number;
+  target_score: number | null;
+  sat_date: string | null;
+  created_at: string;
+  last_login_at: string | null;
+  answers: number;
+}
+
+export interface AdminOverview {
+  users: number;
+  students: number;
+  admins: number;
+  active_users_7d: number;
+  questions_active: number;
+  questions_inactive: number;
+  words: number;
+  attempts_7d: number;
+  sessions_7d: number;
+  tests_finished_7d: number;
+  by_day: { date: string; answers: number; active_users: number }[];
+  hardest: { id: number; external_id: string | null; skill: string; attempts: number; accuracy_pct: number }[];
+  recent_imports: ImportJob[];
+  leaderboard_refreshed_at: string | null;
+}

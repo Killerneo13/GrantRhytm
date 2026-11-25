@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.errors import NotFound, register_exception_handlers
-from app.routers import auth, health, mock_tests, practice, public, questions, stats, taxonomy, tools, vocab
+from app.routers import admin, auth, health, lessons, mock_tests, practice, public, questions, stats, taxonomy, tools, vocab
 
 API_PREFIX = "/api/v1"
 TAGS = [
@@ -27,6 +27,8 @@ TAGS = [
     {"name": "tools", "description": "Score calculator"},
     {"name": "vocab", "description": "Word lists, fuzzy search, SM-2 flashcard reviews, quizzes"},
     {"name": "stats", "description": "Dashboard, accuracy, activity, study plan, leaderboard"},
+    {"name": "lessons", "description": "Skill lessons: rule, practice questions, traps"},
+    {"name": "admin", "description": "Admin only: questions CRUD with audit, CSV import, users, leaderboard refresh"},
     {"name": "public", "description": "Landing page data, no login required"},
     {"name": "health", "description": "Service status"},
 ]
@@ -54,7 +56,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     api = APIRouter(prefix=API_PREFIX)
-    for module in (auth, taxonomy, questions, practice, mock_tests, vocab, stats, tools, public, health):
+    for module in (auth, taxonomy, questions, practice, mock_tests, vocab, lessons, stats, tools, admin, public, health):
         api.include_router(module.router)
     app.include_router(api)
     app.include_router(health.router)  # GET /health тоже доступен без префикса

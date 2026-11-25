@@ -1,0 +1,5 @@
+question_id,skill,difficulty,type,passage,question,choice_a,choice_b,choice_c,choice_d,correct_answer,rationale,source
+QI-101,Poetry,E,mcq,<p>Passage.</p>,<p>Question?</p>,a,b,c,d,A,<p>Why.</p>,original
+QI-102,LIN1,extreme,mcq,,"<p>If \(x + 1 = 2\), what is \(x\)?</p>",0,1,2,,B,<p>x = 1</p>,original
+QI-103,PCT,M,spr,,<p>What is 10% of 50?</p>,,,,,five,<p>5</p>,original
+QI-104,LIN2,M,mcq,,"<p>Valid row: if \(x + y = 5\) and \(x = 2\), what is \(y\)?</p>",1,2,3,4,C,<p>\(y = 5 - 2 = 3\).</p>,original

@@ -23,10 +23,18 @@ export function RequireAdmin() {
   return <Outlet />;
 }
 
-/** Страницы входа/регистрации: вошедшего пользователя сразу отправляем в приложение. */
+/**
+ * Страницы входа/регистрации: вошедшего пользователя сразу отправляем в приложение —
+ * туда, куда он шёл до входа (state.from), иначе админа в /admin, ученика на дашборд.
+ */
 export function GuestOnly() {
   const status = useAuth((s) => s.status);
+  const role = useAuth((s) => s.user?.role);
+  const location = useLocation();
   if (status === "loading") return <FullPageLoader />;
-  if (status === "authenticated") return <Navigate to="/dashboard" replace />;
+  if (status === "authenticated") {
+    const from = (location.state as { from?: string } | null)?.from;
+    return <Navigate to={from ?? (role === "admin" ? "/admin" : "/dashboard")} replace />;
+  }
   return <Outlet />;
 }

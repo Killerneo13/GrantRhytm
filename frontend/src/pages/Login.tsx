@@ -1,25 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { api, errorMessage } from "@/api/client";
 import type { TokenResponse } from "@/api/types";
 import { Button, Card, Input } from "@/components/ui";
 import { useAuth } from "@/features/auth/authStore";
 
 export default function Login() {
-  const navigate = useNavigate();
-  const location = useLocation();
   const setSession = useAuth((s) => s.setSession);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const login = useMutation({
     mutationFn: () => api<TokenResponse>("/auth/login", { method: "POST", body: { email, password }, auth: false }),
-    onSuccess: (data) => {
-      setSession(data);
-      const from = (location.state as { from?: string } | null)?.from;
-      navigate(from ?? (data.user.role === "admin" ? "/admin" : "/dashboard"), { replace: true });
-    },
+    // Переход после входа делает GuestOnly (учитывает state.from и роль).
+    onSuccess: (data) => setSession(data),
   });
 
   return (

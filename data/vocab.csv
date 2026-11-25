@@ -1,0 +1,16 @@
+word,pos,definition,ru,kk,example,synonyms,level,list
+approximate,adj,close to the actual value but not exact,приблизительный,"шамамен алынған, жуық",The approximate cost of the bridge was two billion tenge.,rough;estimated;close,3,data-and-graphs
+correlate,v,to have a relationship in which one thing changes together with another,"коррелировать, соотноситься",өзара байланысты болу,"In the survey, hours of sleep correlate with test scores.",correspond;relate;connect,4,data-and-graphs
+decline,n,"a gradual decrease in amount, quality or strength","снижение, спад","төмендеу, кему",The graph shows a steady decline in the lake’s water level.,decrease;drop;fall,2,data-and-graphs
+fluctuate,v,to rise and fall irregularly,колебаться,"құбылу, ауытқып тұру",Prices fluctuate from month to month.,vary;change;swing,3,data-and-graphs
+proportion,n,a part considered in relation to the whole,"доля, пропорция","үлес, пропорция",A large proportion of the students walk to school.,share;fraction;percentage,3,data-and-graphs
+surge,n,a sudden large increase,"резкий рост, всплеск",күрт өсу,The new app caused a surge in online sales.,rise;jump;spike,3,data-and-graphs
+plateau,v,to reach a level and then stay there,"выходить на плато, стабилизироваться",бір деңгейде тұрақтап қалу,"After rising quickly, the population began to plateau.",level off;stabilize;stall,4,data-and-graphs
+outlier,n,a value that lies far away from the other values in a data set,выброс (в данных),ауытқыған мән,One student’s score of 12 was an outlier in the class data.,anomaly;exception;extreme,4,data-and-graphs
+trend,n,a general direction in which something is changing,тенденция,"үрдіс, бағыт",The trend in the scatterplot is clearly upward.,tendency;pattern;direction,2,data-and-graphs
+median,n,the middle value of an ordered data set,медиана,медиана,"The median of 3, 7 and 20 is 7.",middle;midpoint;center,3,data-and-graphs
+estimate,v,to roughly calculate a value,"оценивать, прикидывать","шамалау, бағалау",Researchers estimate that the forest stores millions of tons of carbon.,approximate;gauge;assess,2,data-and-graphs
+interval,n,the range between two values or two points in time,"интервал, промежуток",аралық,Measurements were taken at ten-minute intervals.,gap;span;range,3,data-and-graphs
+sample,n,a group selected from a larger population to be studied,выборка,іріктеме,The sample included 500 randomly chosen voters.,subset;selection;group,3,data-and-graphs
+disparity,n,a large and often unfair difference,"неравенство, несоответствие","айырмашылық, теңсіздік",The report shows a disparity in internet access between cities and villages.,gap;inequality;difference,4,data-and-graphs
+consistent,adj,staying the same over time; in agreement with other facts,"последовательный, неизменный","тұрақты, бірізді",The results were consistent across all three experiments.,steady;stable;uniform,3,data-and-graphs

@@ -47,5 +47,6 @@ nav:
   - "8. Backend": 08-backend.md
   - "9. Frontend": 09-frontend.md
   - "10. Алгоритмы": 10-algorithms.md
+  - "11. Импорт данных": 11-import.md
   - "Принятые решения": decisions.md
   - "Журнал изменений": changelog.md

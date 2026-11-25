@@ -1,0 +1,93 @@
+# =====================================================================
+# Маппинг колонок CSV → поля базы для импорта (backend/app/services/importer.py).
+# Структура чужой выгрузки заранее неизвестна, поэтому названия колонок
+# задаются здесь. Для каждого поля можно указать одно имя или список
+# вариантов — берётся первый, который есть в файле (регистр не важен).
+# Подробно: docs/11-import.md
+# =====================================================================
+
+questions:
+  format:
+    delimiter: ","          # для Excel-выгрузок в русской локали часто ";"
+    encoding: utf-8-sig     # utf-8-sig понимает и файлы с BOM от Excel
+
+  columns:
+    external_id: [question_id, external_id, id, "Question ID"]
+    skill: [skill, skill_code, "Skill"]              # код (BOU) или название (Boundaries)
+    difficulty: [difficulty, "Difficulty"]           # E/M/H, Easy/Medium/Hard, 1/2/3
+    qtype: [type, qtype, question_type]              # mcq/spr; если колонки нет — по наличию вариантов
+    stimulus_html: [passage, stimulus, stimulus_html]
+    stem_html: [question, stem, stem_html, prompt]
+    explanation_html: [rationale, explanation, explanation_html]
+    correct_answer: [correct_answer, answer, correct, key]
+    source: [source]
+    is_active: [active, is_active]
+
+  # Варианты ответа: в 4 колонках (mode: columns) или в одной JSON-колонке (mode: json).
+  choices:
+    mode: auto                # auto = columns, если колонки есть, иначе json
+    columns: {A: [choice_a, a], B: [choice_b, b], C: [choice_c, c], D: [choice_d, d]}
+    json_column: [choices, answer_choices, options]
+    # JSON может быть: ["текст A", "текст B", …], {"A": "…", "B": "…"} или [{"label": "A", "text": "…"}, …]
+
+  correct_answer:
+    format: auto              # letter = буква A–D; text = текст варианта; auto = буква, если это одна буква A–D
+    spr_separator: "|"        # для SPR: несколько допустимых ответов "3/10|0.3"
+
+  defaults:
+    source: original          # если колонки source нет или она пустая
+    is_active: true
+
+  # Как записана сложность в файле → значение ENUM difficulty_level.
+  difficulty_map:
+    e: easy
+    easy: easy
+    "1": easy
+    m: medium
+    medium: medium
+    med: medium
+    "2": medium
+    h: hard
+    hard: hard
+    "3": hard
+
+  # Как записан источник → значение ENUM question_source.
+  source_map:
+    collegeboard: collegeboard
+    college board: collegeboard
+    cb: collegeboard
+    original: original
+    qadam: original
+    admin: admin
+
+vocab:
+  format:
+    delimiter: ","
+    encoding: utf-8-sig
+  columns:
+    word: [word, term]
+    part_of_speech: [part_of_speech, pos]
+    definition_en: [definition, definition_en, meaning]
+    translation_ru: [ru, translation_ru, russian]
+    translation_kk: [kk, kz, translation_kk, kazakh]
+    example_sentence: [example, example_sentence]
+    synonyms: [synonyms]
+    level: [level]
+    list: [list, list_slug]             # slug списка; если списка нет — он создаётся
+  synonyms_separator: ";"
+  defaults:
+    level: 3
+  pos_map:
+    n: noun
+    noun: noun
+    v: verb
+    verb: verb
+    adj: adjective
+    adjective: adjective
+    adv: adverb
+    adverb: adverb
+    phrase: phrase
+    conj: conjunction
+    conjunction: conjunction
+    prep: preposition
+    preposition: preposition

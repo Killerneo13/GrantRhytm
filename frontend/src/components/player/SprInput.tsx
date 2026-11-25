@@ -7,10 +7,11 @@ const FRACTION = /^(-?\d+)\/(\d+)$/;
 
 function previewHtml(value: string): string {
   const v = value.trim();
+  if (!v) return "";
   const match = FRACTION.exec(v);
-  const tex = match ? `${match[1].startsWith("-") ? "-" : ""}\\dfrac{${match[1].replace("-", "")}}{${match[2]}}` : v.replace(/-/g, "-");
+  const tex = match ? `${match[1].startsWith("-") ? "-" : ""}\\dfrac{${match[1].replace("-", "")}}{${match[2]}}` : v;
   try {
-    return katex.renderToString(tex || "\;", { throwOnError: false });
+    return katex.renderToString(tex, { throwOnError: false });
   } catch {
     return v;
   }

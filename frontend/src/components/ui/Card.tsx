@@ -23,7 +23,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 /** accent = белая карточка с тёмной обводкой и сдвинутой голубой тенью. */
 export function Card({ tone = "white", accent = false, padded = true, className, children, ...rest }: CardProps) {
   return (
-    <div className={cn("rounded-card", accent ? "card-accent" : tones[tone], padded && "p-5 sm:p-6", className)} {...rest}>
+    <div className={cn("min-w-0 rounded-card", accent ? "card-accent" : tones[tone], padded && "p-5 sm:p-6", className)} {...rest}>
       {children}
     </div>
   );

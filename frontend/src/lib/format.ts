@@ -1,5 +1,5 @@
-export function pct(value: number | null | undefined, digits = 0): string {
-  return value === null || value === undefined ? "—" : `${value.toFixed(digits)}%`;
+export function pct(value: number | string | null | undefined, digits = 0): string {
+  return value === null || value === undefined || value === "" ? "—" : `${Number(value).toFixed(digits)}%`;
 }
 
 export function formatDate(iso: string | null | undefined, options?: Intl.DateTimeFormatOptions): string {

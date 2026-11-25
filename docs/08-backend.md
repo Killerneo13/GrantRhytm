@@ -24,6 +24,8 @@ FastAPI сам разбирает аргументы функции:
 | `user: CurrentUser` | **зависимость** `get_current_user` | проверяет JWT, загружает пользователя, иначе 401 |
 | `db: DbSession` | **зависимость** `get_db` | открывает сессию/транзакцию, после — COMMIT или ROLLBACK |
 
+Все админские эндпоинты получают пользователя через `AdminUser`: студент получает `403 forbidden`, гость — `401` (тест `test_student_cannot_use_admin_endpoints` перебирает их все).
+
 **Зависимости (Dependency Injection).** `CurrentUser = Annotated[User, Depends(get_current_user)]` — это «перед вызовом функции выполни `get_current_user` и подставь результат». Так проверка входа пишется один раз, а используется в десятках эндпоинтов. Админские эндпоинты используют `AdminUser = Annotated[User, Depends(require_admin)]` — та же проверка плюс `role == 'admin'`, иначе 403.
 
 **Pydantic-схемы** описывают JSON на входе и выходе (`backend/app/schemas/`). Пример валидации из `schemas/auth.py`:
@@ -102,6 +104,20 @@ class Question(Base):
 | GET | `/vocab/review/due` | студент | слова, у которых `due_at <= now()` |
 | POST | `/vocab/review` | студент | оценка слова `{word_id, grade}` → SM-2, журнал, +2 XP |
 | GET | `/vocab/quiz?list=&n=` | студент | квиз: 4 определения, неверные — из того же списка |
+| GET | `/lessons` | студент | 8 уроков с прогрессом (решено вопросов урока) |
+| GET | `/lessons/{slug}` | студент | урок: правило (Markdown), вопросы без ответов, ловушки, соседние уроки |
+| GET | `/admin/overview` | **admin** | пользователи, вопросы, активность за 7 дней, трудные вопросы, импорты |
+| GET | `/admin/questions` | **admin** | все вопросы, включая скрытые; поиск, навык, статус |
+| GET | `/admin/questions/{id}` | **admin** | вопрос с правильными ответами, статистикой и историей аудита |
+| POST | `/admin/questions` | **admin** | создать вопрос (nh3, `SET LOCAL app.user_id` → аудит) |
+| PUT | `/admin/questions/{id}` | **admin** | изменить вопрос и варианты |
+| DELETE | `/admin/questions/{id}` | **admin** | удалить неиспользованный вопрос или скрыть вопрос с историей |
+| POST | `/admin/import/questions?dry_run=` | **admin** | импорт CSV вопросов (multipart `file`, необязательно `mapping`) |
+| POST | `/admin/import/vocab?dry_run=` | **admin** | импорт CSV слов |
+| GET | `/admin/import-jobs` | **admin** | журнал импортов |
+| GET | `/admin/users` | **admin** | пользователи с поиском |
+| PATCH | `/admin/users/{id}` | **admin** | смена роли, (де)активация (отключение отзывает все сеансы) |
+| POST | `/admin/leaderboard/refresh` | **admin** | `REFRESH MATERIALIZED VIEW CONCURRENTLY` через `refresh_leaderboard()` |
 | GET | `/stats/dashboard` | студент | все виджеты дашборда одним запросом |
 | GET | `/stats/skills` | студент | точность по разделам, доменам, навыкам |
 | GET | `/stats/activity?weeks=12` | студент | активность по дням |

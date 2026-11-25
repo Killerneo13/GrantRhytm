@@ -22,6 +22,16 @@ const TestPlayer = lazy(() => import("@/pages/TestPlayer"));
 const TestReport = lazy(() => import("@/pages/TestReport"));
 const Tools = lazy(() => import("@/pages/Tools"));
 const ScoreCalculator = lazy(() => import("@/pages/ScoreCalculator"));
+const StudyPlan = lazy(() => import("@/pages/StudyPlan"));
+const Lessons = lazy(() => import("@/pages/Lessons"));
+const LessonPage = lazy(() => import("@/pages/LessonPage"));
+const Leaderboard = lazy(() => import("@/pages/Leaderboard"));
+const Profile = lazy(() => import("@/pages/Profile"));
+const AdminOverview = lazy(() => import("@/pages/admin/AdminOverview"));
+const AdminQuestions = lazy(() => import("@/pages/admin/AdminQuestions"));
+const AdminQuestionEdit = lazy(() => import("@/pages/admin/AdminQuestionEdit"));
+const AdminImport = lazy(() => import("@/pages/admin/AdminImport"));
+const AdminUsers = lazy(() => import("@/pages/admin/AdminUsers"));
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageLoader />}>{node}</Suspense>;
 
@@ -61,7 +71,21 @@ export const router = createBrowserRouter([
           { path: "/tests/:attemptId/report", element: page(<TestReport />) },
           { path: "/tools", element: page(<Tools />) },
           { path: "/tools/score-calculator", element: page(<ScoreCalculator />) },
-          { element: <RequireAdmin />, children: [] },
+          { path: "/tools/study-plan", element: page(<StudyPlan />) },
+          { path: "/lessons", element: page(<Lessons />) },
+          { path: "/lessons/:slug", element: page(<LessonPage />) },
+          { path: "/leaderboard", element: page(<Leaderboard />) },
+          { path: "/profile", element: page(<Profile />) },
+          {
+            element: <RequireAdmin />,
+            children: [
+              { path: "/admin", element: page(<AdminOverview />) },
+              { path: "/admin/questions", element: page(<AdminQuestions />) },
+              { path: "/admin/questions/:id", element: page(<AdminQuestionEdit />) },
+              { path: "/admin/import", element: page(<AdminImport />) },
+              { path: "/admin/users", element: page(<AdminUsers />) },
+            ],
+          },
         ],
       },
     ],
