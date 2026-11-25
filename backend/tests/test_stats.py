@@ -62,3 +62,17 @@ def test_public_overview_without_login(client):
 def test_health(client):
     assert client.get("/health").json() == {"status": "ok", "database": "ok"}
     assert client.get("/api/v1/health").status_code == 200
+
+
+def test_prediction_from_weighted_accuracy(client, new_user):
+    """Без пробного теста прогноз строится по взвешенной точности (≥ 5 ответов в каждом разделе)."""
+    from tests.test_practice import correct_answer
+    from tests.test_questions import question_id
+    h = new_user["headers"]
+    for ext in ["QD-BOU-01", "QD-BOU-02", "QD-WIC-01", "QD-WIC-02", "QD-TRA-01",
+                "QD-LIN1-01", "QD-LIN1-02", "QD-NLF-01", "QD-PCT-01", "QD-AREA-01"]:
+        qid = question_id(ext)
+        client.post(f"/api/v1/questions/{qid}/check", headers=h, json=correct_answer(qid))
+    p = client.get("/api/v1/stats/dashboard", headers=h).json()["prediction"]
+    assert p["source"] == "accuracy" and p["rw"] == 800 and p["math"] == 800 and p["total"] == 1600
+    assert p["low"] == 1560 and p["high"] == 1600

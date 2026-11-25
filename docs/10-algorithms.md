@@ -213,6 +213,67 @@ status = mastered, если interval ≥ 21; learning, если repetitions ≤ 
 
 **Код:** чистая функция `backend/app/services/sm2.py` → `review()` (без базы, легко тестировать); сохранение — `services/vocab.py` → `review()`; тесты — `tests/test_sm2.py` (включая этот пример) и `tests/test_vocab.py`. Рекурсивный CTE в `queries_demo.sql` (запрос 9) повторяет расчёт средствами SQL.
 
+## 10.11 Сборка полноразмерного теста (`build_mock_test.py`)
+
+**Задача.** Собрать из банка тест с настоящей структурой Digital SAT: в каждом разделе модуль 1 (standard) и два варианта модуля 2 (easier, harder). R&W — 27 вопросов и 32 минуты на модуль, Math — 22 вопроса и 35 минут.
+
+**Шаг 1. Квоты доменов** — метод наибольших остатков (Гамильтона): каждый домен получает целую часть от `размер × вес`, а оставшиеся места — домены с наибольшей дробной частью.
+
+| R&W (27) | вес | 27 × вес | целая часть | итог |
+|---|---|---|---|---|
+| Information and Ideas | 0,26 | 7,02 | 7 | 7 |
+| Craft and Structure | 0,28 | 7,56 | 7 | **8** (наибольший остаток 0,56) |
+| Expression of Ideas | 0,20 | 5,40 | 5 | 5 |
+| Standard English Conventions | 0,26 | 7,02 | 7 | 7 |
+| Сумма | | | 26 | 27 |
+
+Math (22): Algebra 7,7 → 8, Advanced Math 7,7 → 8, PSDA 3,3 → 3, Geometry 3,3 → 3.
+
+**Шаг 2. Сложность внутри домена** тем же методом: standard — ⅓/⅓/⅓, easier — 50/35/15 % (easy/medium/hard), harder — 15/35/50 %. Пример: в модуле easier на домен из 6 вопросов приходится 3 easy, 2 medium, 1 hard.
+
+**Шаг 3. Выбор вопросов.** Для каждой квоты берутся случайные вопросы домена нужной сложности; если их не хватает — ближайшей сложности (для hard: hard → medium → easy).
+
+**Правила:**
+
+- вопрос не повторяется внутри модуля;
+- модуль 2 не повторяет модуль 1 (ученик видит оба модуля);
+- easier и harder — альтернативы, ученик увидит только один, поэтому повторы между ними допустимы, но берутся в последнюю очередь;
+- в демо-банке всего 30 вопросов R&W, а модулю 1 нужно 27 — без флага `--allow-reuse` скрипт честно сообщает, что вопросов не хватает. С флагом модуль 2 может использовать вопросы модуля 1 (подходит для демонстрации, но не для честной практики).
+
+**Шаг 4. Порядок:** R&W сгруппирован по доменам (как на экзамене вопросы одного типа идут подряд), Math — от лёгких к трудным.
+
+```bash
+cd backend
+```
+
+```bash
+python -m scripts.build_mock_test --title "Practice Test 1" --slug practice-test-1 --allow-reuse --seed 7 --dry-run
+```
+
+Результат на демо-банке (без записи в базу):
+
+```
+RW    module 1 standard 27 q, 32 min | INI:7 CAS:8 EOI:5 SEC:7 | easy:8 medium:10 hard:9
+RW    module 2 easier   27 q, 32 min | INI:7 CAS:8 EOI:5 SEC:7 | easy:8 medium:11 hard:8
+RW    module 2 harder   27 q, 32 min | INI:7 CAS:8 EOI:5 SEC:7 | easy:6 medium:11 hard:10
+MATH  module 1 standard 22 q, 35 min | ADV:8 ALG:8 PSDA:3 GEO:3 | easy:8 medium:7 hard:7
+MATH  module 2 easier   22 q, 35 min | ADV:8 PSDA:3 GEO:3 ALG:8 | easy:11 medium:7 hard:4
+MATH  module 2 harder   22 q, 35 min | ALG:8 ADV:8 GEO:3 PSDA:3 | easy:4 medium:7 hard:11
+```
+
+Без `--dry-run` тест сохраняется черновиком, с `--publish` — сразу виден ученикам. **Код:** `backend/scripts/build_mock_test.py`; тесты — `tests/test_build_mock_test.py`.
+
+## 10.12 Серверный таймер теста
+
+```
+remaining = module.started_at + time_limit − now          # на сервере, при каждом запросе
+ответ принимается, если now ≤ started_at + time_limit + 30 с (запас на задержку сети)
+если модуль просрочен, при следующем запросе он сдаётся, а следующий модуль
+начинается в момент этого запроса
+```
+
+Последнее правило важно: если ученик закрыл вкладку посреди модуля 1 и вернулся через час, модуль 1 будет сдан, но модуль 2 начнётся только сейчас — ученик не потеряет время, которого не видел. **Код:** `services/mock_tests.py` → `_expired()`, `_catch_up()`, `current()`; тест — `test_expired_module_is_submitted_by_the_server`.
+
 ## Проверь себя
 
 ??? question "1. Почему при 75 % правильных балл R&W может быть и 530, и 670?"

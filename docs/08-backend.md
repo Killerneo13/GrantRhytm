@@ -86,6 +86,16 @@ class Question(Base):
 | GET | `/practice-sessions/{id}/results` | студент | итоги: процент, время по вопросам, разбор, разбивка по навыкам |
 | GET | `/mistakes` | студент | журнал ошибок (`v_user_mistakes`), фильтр по разделу и навыкам |
 | POST | `/mistakes/review-session` | студент | сессия из своих ошибок |
+| GET | `/mock-tests` | студент | опубликованные тесты: структура, активная попытка, последний балл |
+| POST | `/mock-tests/{id}/attempts` | студент | начать тест (или вернуться к незавершённому): открывается R&W модуль 1 |
+| GET | `/test-attempts` | студент | история попыток с баллами |
+| GET | `/test-attempts/{id}/current` | студент | текущий этап: вопросы модуля без ответов, сохранённые ответы, оставшееся время (сервер) или перерыв |
+| PUT | `/test-attempts/{id}/answers` | студент | автосохранение ответа и флажка (upsert, время копится) |
+| POST | `/test-attempts/{id}/submit-module` | студент | сдать модуль: после модуля 1 — адаптивный модуль 2, после R&W — перерыв, после последнего — завершение |
+| POST | `/test-attempts/{id}/continue` | студент | закончить перерыв, начать Math |
+| POST | `/test-attempts/{id}/finish` | студент | завершить (`CALL finish_test_attempt`) и получить отчёт |
+| GET | `/test-attempts/{id}/report` | студент | отчёт: R&W, Math, итог, модули, домены, разбор вопросов |
+| POST | `/tools/score-estimate` | студент | калькулятор: верные ответы по модулям → примерный балл |
 | GET | `/vocab/lists` | студент | 6 списков слов с прогрессом (new/learning/review/mastered) и числом слов «к повторению» |
 | GET | `/vocab/lists/{slug}/words?status=` | студент | слова списка с переводами RU/KZ и статусом SM-2 |
 | GET | `/vocab/search?q=` | студент | нечёткий поиск (pg_trgm, `word % :q`) |

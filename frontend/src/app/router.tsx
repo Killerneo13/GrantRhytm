@@ -17,6 +17,11 @@ const Mistakes = lazy(() => import("@/pages/Mistakes"));
 const Vocab = lazy(() => import("@/pages/Vocab"));
 const VocabList = lazy(() => import("@/pages/VocabList"));
 const VocabReview = lazy(() => import("@/pages/VocabReview"));
+const Tests = lazy(() => import("@/pages/Tests"));
+const TestPlayer = lazy(() => import("@/pages/TestPlayer"));
+const TestReport = lazy(() => import("@/pages/TestReport"));
+const Tools = lazy(() => import("@/pages/Tools"));
+const ScoreCalculator = lazy(() => import("@/pages/ScoreCalculator"));
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageLoader />}>{node}</Suspense>;
 
@@ -41,6 +46,7 @@ export const router = createBrowserRouter([
       // Плеер — во весь экран, без сайдбара (как на экзамене).
       { path: "/questions/:id", element: page(<QuestionPage />) },
       { path: "/practice/:id", element: page(<PracticePlayer />) },
+      { path: "/tests/:attemptId", element: page(<TestPlayer />) },
       {
         element: <AppLayout />,
         children: [
@@ -51,6 +57,10 @@ export const router = createBrowserRouter([
           { path: "/vocab", element: page(<Vocab />) },
           { path: "/vocab/review", element: page(<VocabReview />) },
           { path: "/vocab/:slug", element: page(<VocabList />) },
+          { path: "/tests", element: page(<Tests />) },
+          { path: "/tests/:attemptId/report", element: page(<TestReport />) },
+          { path: "/tools", element: page(<Tools />) },
+          { path: "/tools/score-calculator", element: page(<ScoreCalculator />) },
           { element: <RequireAdmin />, children: [] },
         ],
       },

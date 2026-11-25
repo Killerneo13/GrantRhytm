@@ -30,6 +30,9 @@ interface Props {
   isCorrect?: boolean | null;
   locked?: boolean;
   showMark?: boolean;
+  /** Если заданы — отметка хранится снаружи (в тесте — на сервере), иначе в usePlayerUi. */
+  marked?: boolean;
+  onToggleMark?: () => void;
 }
 
 export function SourceLine({ question }: { question: Pick<ViewQuestion, "source" | "external_id"> }) {
@@ -72,14 +75,14 @@ function Passage({ html }: { html: string }) {
 }
 
 /** Один вопрос в стиле экзамена: R&W — пассаж слева, вопрос справа (разделитель тянется); Math — одна колонка. */
-export function QuestionView({ question, number, storeKey, selected, onSelect, spr, onSpr, reveal, isCorrect, locked, showMark = true }: Props) {
+export function QuestionView({ question, number, storeKey, selected, onSelect, spr, onSpr, reveal, isCorrect, locked, showMark = true, marked: markedProp, onToggleMark }: Props) {
   const { eliminated, marked, eliminatorOn, toggleEliminated, clearEliminated, toggleMarked, setEliminatorOn } = usePlayerUi();
   const isRW = question.skill.section_code === "RW";
   const split = isRW && Boolean(question.stimulus_html);
   const [leftPct, setLeftPct] = useState(50);
   const container = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const isMarked = Boolean(marked[storeKey]);
+  const isMarked = markedProp ?? Boolean(marked[storeKey]);
 
   const questionPane = (
     <div>
@@ -89,7 +92,7 @@ export function QuestionView({ question, number, storeKey, selected, onSelect, s
           <button
             type="button"
             aria-pressed={isMarked}
-            onClick={() => toggleMarked(storeKey)}
+            onClick={() => (onToggleMark ? onToggleMark() : toggleMarked(storeKey))}
             className={cn("flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-sm font-semibold", isMarked ? "text-red" : "text-text hover:text-ink")}
           >
             <span aria-hidden>{isMarked ? "⚑" : "⚐"}</span> Mark for review

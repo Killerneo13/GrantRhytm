@@ -31,7 +31,7 @@ class Prediction:
 def scaled_score(db: Session, section_code: str, variant: str, percent: float) -> int:
     return db.execute(
         text("SELECT fn_scaled_score((SELECT id FROM sections WHERE code = :code), "
-             "CAST(:variant AS sat.module_variant), :percent)"),
+             "CAST(:variant AS sat.module_variant), CAST(:percent AS numeric))"),
         {"code": section_code, "variant": variant, "percent": percent},
     ).scalar_one()
 

@@ -346,3 +346,96 @@ export interface QuizData {
   list_slug: string;
   questions: { word_id: number; word: string; part_of_speech: string; example_sentence: string | null; options: { word_id: number; definition: string }[] }[];
 }
+
+export interface MockTest {
+  id: number;
+  title: string;
+  slug: string;
+  description: string | null;
+  break_sec: number;
+  sections: { code: SectionCode; name: string; questions: number; minutes: number }[];
+  total_questions: number;
+  total_minutes: number;
+  active_attempt_id: number | null;
+  last_total: number | null;
+  attempts_finished: number;
+}
+
+export interface SavedAnswer {
+  question_id: number;
+  selected_label: string | null;
+  spr_response: string | null;
+  is_flagged: boolean;
+}
+
+export interface TestCurrent {
+  attempt_id: number;
+  mock_test_id: number;
+  title: string;
+  status: "in_progress" | "on_break" | "finished" | "abandoned";
+  stage: "module" | "break" | "finished";
+  module: {
+    module_attempt_id: number;
+    section_code: SectionCode;
+    section_name: string;
+    module_no: number;
+    variant: string;
+    index: number;
+    total_modules: number;
+    time_limit_sec: number;
+    remaining_sec: number;
+    started_at: string;
+    questions: { position: number; question: QuestionDetail }[];
+    answers: SavedAnswer[];
+  } | null;
+  break_info: { remaining_sec: number; total_sec: number; next_section: string } | null;
+}
+
+export interface SubmitModuleResult {
+  next: "module" | "break" | "finished";
+  module2_variant: string | null;
+  current: TestCurrent;
+}
+
+export interface TestReport {
+  attempt_id: number;
+  title: string;
+  started_at: string;
+  finished_at: string;
+  rw_scaled: number;
+  math_scaled: number;
+  total_scaled: number;
+  note: string;
+  sections: {
+    code: SectionCode;
+    name: string;
+    scaled: number;
+    correct: number;
+    total: number;
+    modules: { module_no: number; variant: string; correct: number; total: number; time_used_sec: number; time_limit_sec: number }[];
+    domains: { code: string; name: string; correct: number; total: number }[];
+  }[];
+  questions: (Omit<ResultItem, "position"> & { section_code: SectionCode; module_no: number; variant: string; position: number; is_flagged: boolean })[];
+}
+
+export interface AttemptHistoryItem {
+  id: number;
+  mock_test_id: number;
+  title: string;
+  status: TestCurrent["status"];
+  started_at: string;
+  finished_at: string | null;
+  rw_scaled: number | null;
+  math_scaled: number | null;
+  total_scaled: number | null;
+}
+
+export interface ScoreEstimate {
+  rw: { section: string; module1_correct: number; module2_correct: number; module_size: number; variant: string; percent: number; scaled: number };
+  math: ScoreEstimate["rw"];
+  total: number;
+  low: number;
+  high: number;
+  threshold: number;
+  note: string;
+}
