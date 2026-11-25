@@ -14,6 +14,9 @@ const QuestionPage = lazy(() => import("@/pages/QuestionPage"));
 const PracticePlayer = lazy(() => import("@/pages/PracticePlayer"));
 const PracticeResults = lazy(() => import("@/pages/PracticeResults"));
 const Mistakes = lazy(() => import("@/pages/Mistakes"));
+const Vocab = lazy(() => import("@/pages/Vocab"));
+const VocabList = lazy(() => import("@/pages/VocabList"));
+const VocabReview = lazy(() => import("@/pages/VocabReview"));
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageLoader />}>{node}</Suspense>;
 
@@ -45,6 +48,9 @@ export const router = createBrowserRouter([
           { path: "/questions", element: page(<QuestionBank />) },
           { path: "/practice/:id/results", element: page(<PracticeResults />) },
           { path: "/mistakes", element: page(<Mistakes />) },
+          { path: "/vocab", element: page(<Vocab />) },
+          { path: "/vocab/review", element: page(<VocabReview />) },
+          { path: "/vocab/:slug", element: page(<VocabList />) },
           { element: <RequireAdmin />, children: [] },
         ],
       },

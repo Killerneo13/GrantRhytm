@@ -86,6 +86,12 @@ class Question(Base):
 | GET | `/practice-sessions/{id}/results` | студент | итоги: процент, время по вопросам, разбор, разбивка по навыкам |
 | GET | `/mistakes` | студент | журнал ошибок (`v_user_mistakes`), фильтр по разделу и навыкам |
 | POST | `/mistakes/review-session` | студент | сессия из своих ошибок |
+| GET | `/vocab/lists` | студент | 6 списков слов с прогрессом (new/learning/review/mastered) и числом слов «к повторению» |
+| GET | `/vocab/lists/{slug}/words?status=` | студент | слова списка с переводами RU/KZ и статусом SM-2 |
+| GET | `/vocab/search?q=` | студент | нечёткий поиск (pg_trgm, `word % :q`) |
+| GET | `/vocab/review/due` | студент | слова, у которых `due_at <= now()` |
+| POST | `/vocab/review` | студент | оценка слова `{word_id, grade}` → SM-2, журнал, +2 XP |
+| GET | `/vocab/quiz?list=&n=` | студент | квиз: 4 определения, неверные — из того же списка |
 | GET | `/stats/dashboard` | студент | все виджеты дашборда одним запросом |
 | GET | `/stats/skills` | студент | точность по разделам, доменам, навыкам |
 | GET | `/stats/activity?weeks=12` | студент | активность по дням |

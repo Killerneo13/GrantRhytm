@@ -300,3 +300,49 @@ export interface MistakeItem {
   selected_label: string | null;
   spr_response: string | null;
 }
+
+export type WordStatus = "new" | "learning" | "review" | "mastered";
+
+export interface VocabList {
+  id: number;
+  slug: string;
+  title: string;
+  description: string | null;
+  level: number;
+  word_count: number;
+  due: number;
+  progress: Record<WordStatus, number>;
+}
+
+export interface Word {
+  id: number;
+  word: string;
+  part_of_speech: string;
+  definition_en: string;
+  translation_ru: string | null;
+  translation_kk: string | null;
+  example_sentence: string | null;
+  synonyms: string[];
+  level: number;
+  status: WordStatus;
+  due_at: string | null;
+  interval_days: number | null;
+  is_due: boolean;
+  list_slug?: string | null;
+  similarity?: number | null;
+}
+
+export interface ReviewResult {
+  word_id: number;
+  status: WordStatus;
+  ease_factor: number;
+  interval_days: number;
+  repetitions: number;
+  due_at: string;
+  xp_awarded: number;
+}
+
+export interface QuizData {
+  list_slug: string;
+  questions: { word_id: number; word: string; part_of_speech: string; example_sentence: string | null; options: { word_id: number; definition: string }[] }[];
+}
