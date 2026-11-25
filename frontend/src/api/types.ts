@@ -213,3 +213,90 @@ export interface SatDates {
   dates: { date: string; label: string }[];
   note: string;
 }
+
+export interface Reveal {
+  correct_label: string | null;
+  accepted_answers: string[] | null;
+  explanation_html: string | null;
+  choices: { label: string; is_correct: boolean }[];
+}
+
+export interface SessionItem {
+  position: number;
+  question: QuestionDetail;
+  answer: { selected_label: string | null; spr_response: string | null; is_correct: boolean | null; time_spent_ms: number } | null;
+  reveal: Reveal | null;
+}
+
+export interface PracticeSession {
+  id: number;
+  mode: "practice" | "timed" | "mistakes_review";
+  status: "active" | "finished" | "abandoned";
+  question_count: number;
+  answered_count: number;
+  correct_count: number | null;
+  time_limit_sec: number | null;
+  remaining_sec: number | null;
+  started_at: string;
+  finished_at: string | null;
+  filters: Record<string, unknown>;
+  items: SessionItem[];
+}
+
+export interface AnswerResult {
+  saved: boolean;
+  is_correct: boolean | null;
+  reveal: Reveal | null;
+  xp_awarded: number;
+  answered_count: number;
+  question_count: number;
+}
+
+export interface ResultItem {
+  position: number;
+  question_id: number;
+  external_id: string | null;
+  skill: SkillRef;
+  difficulty: Difficulty;
+  qtype: QType;
+  source: Source;
+  stimulus_html: string | null;
+  stem_html: string;
+  choices: Choice[];
+  selected_label: string | null;
+  spr_response: string | null;
+  is_correct: boolean;
+  answered: boolean;
+  time_spent_ms: number;
+  reveal: Reveal;
+}
+
+export interface SessionResults {
+  id: number;
+  mode: PracticeSession["mode"];
+  status: string;
+  started_at: string;
+  finished_at: string | null;
+  question_count: number;
+  answered: number;
+  correct: number;
+  percent: number;
+  total_time_ms: number;
+  avg_time_ms: number;
+  xp_earned: number;
+  by_skill: { code: string; name: string; total: number; correct: number }[];
+  items: ResultItem[];
+}
+
+export interface MistakeItem {
+  question_id: number;
+  external_id: string | null;
+  skill: SkillRef;
+  difficulty: Difficulty;
+  qtype: QType;
+  preview: string;
+  wrong_attempts: number;
+  last_attempt_at: string;
+  selected_label: string | null;
+  spr_response: string | null;
+}

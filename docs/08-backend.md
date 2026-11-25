@@ -79,6 +79,13 @@ class Question(Base):
 | POST | `/questions/{id}/bookmark` | студент | добавить закладку |
 | DELETE | `/questions/{id}/bookmark` | студент | убрать закладку |
 | PUT | `/questions/{id}/note` | студент | сохранить заметку (пустая — удалить) |
+| POST | `/practice-sessions` | студент | сессия по фильтрам банка или по списку `question_ids`; режим `practice`/`timed`, лимит времени |
+| GET | `/practice-sessions/{id}` | студент | вопросы сессии, свои ответы, оставшееся время (сервер считает от `started_at`) |
+| POST | `/practice-sessions/{id}/answers` | студент | ответ на вопрос сессии: в `practice` сразу результат и объяснение, в `timed` — только сохранение |
+| POST | `/practice-sessions/{id}/finish` | студент | завершение, +20 XP, итоги |
+| GET | `/practice-sessions/{id}/results` | студент | итоги: процент, время по вопросам, разбор, разбивка по навыкам |
+| GET | `/mistakes` | студент | журнал ошибок (`v_user_mistakes`), фильтр по разделу и навыкам |
+| POST | `/mistakes/review-session` | студент | сессия из своих ошибок |
 | GET | `/stats/dashboard` | студент | все виджеты дашборда одним запросом |
 | GET | `/stats/skills` | студент | точность по разделам, доменам, навыкам |
 | GET | `/stats/activity?weeks=12` | студент | активность по дням |

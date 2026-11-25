@@ -9,6 +9,11 @@ import NotFound from "@/pages/NotFound";
 const Login = lazy(() => import("@/pages/Login"));
 const Register = lazy(() => import("@/pages/Register"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const QuestionBank = lazy(() => import("@/pages/QuestionBank"));
+const QuestionPage = lazy(() => import("@/pages/QuestionPage"));
+const PracticePlayer = lazy(() => import("@/pages/PracticePlayer"));
+const PracticeResults = lazy(() => import("@/pages/PracticeResults"));
+const Mistakes = lazy(() => import("@/pages/Mistakes"));
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageLoader />}>{node}</Suspense>;
 
@@ -30,10 +35,16 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      // Плеер — во весь экран, без сайдбара (как на экзамене).
+      { path: "/questions/:id", element: page(<QuestionPage />) },
+      { path: "/practice/:id", element: page(<PracticePlayer />) },
       {
         element: <AppLayout />,
         children: [
           { path: "/dashboard", element: page(<Dashboard />) },
+          { path: "/questions", element: page(<QuestionBank />) },
+          { path: "/practice/:id/results", element: page(<PracticeResults />) },
+          { path: "/mistakes", element: page(<Mistakes />) },
           { element: <RequireAdmin />, children: [] },
         ],
       },

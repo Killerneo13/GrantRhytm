@@ -46,5 +46,6 @@ nav:
   - "6. Работа в pgAdmin 4": 06-pgadmin.md
   - "8. Backend": 08-backend.md
   - "9. Frontend": 09-frontend.md
+  - "10. Алгоритмы": 10-algorithms.md
   - "Принятые решения": decisions.md
   - "Журнал изменений": changelog.md

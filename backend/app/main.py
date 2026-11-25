@@ -15,13 +15,14 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.errors import NotFound, register_exception_handlers
-from app.routers import auth, health, public, questions, stats, taxonomy
+from app.routers import auth, health, practice, public, questions, stats, taxonomy
 
 API_PREFIX = "/api/v1"
 TAGS = [
     {"name": "auth", "description": "Registration, login, JWT access token + httpOnly refresh cookie"},
     {"name": "taxonomy", "description": "Sections, domains and the 29 Digital SAT skills"},
     {"name": "questions", "description": "Question Bank, answer checking, bookmarks, notes"},
+    {"name": "practice", "description": "Practice sessions, timed mode, results, mistakes journal"},
     {"name": "stats", "description": "Dashboard, accuracy, activity, study plan, leaderboard"},
     {"name": "public", "description": "Landing page data, no login required"},
     {"name": "health", "description": "Service status"},
@@ -50,7 +51,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     api = APIRouter(prefix=API_PREFIX)
-    for module in (auth, taxonomy, questions, stats, public, health):
+    for module in (auth, taxonomy, questions, practice, stats, public, health):
         api.include_router(module.router)
     app.include_router(api)
     app.include_router(health.router)  # GET /health тоже доступен без префикса
