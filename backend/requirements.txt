@@ -1,0 +1,25 @@
+# Web framework
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34        # multipart/form-data (CSV upload)
+
+# Database
+SQLAlchemy==2.0.58
+psycopg[binary]==3.3.9
+
+# Settings and validation
+pydantic==2.14.4
+pydantic-settings==2.16.3
+email-validator==2.4.0
+
+# Security
+bcrypt==5.0.0
+PyJWT==2.15.1
+nh3==0.3.8                      # HTML sanitizer (Rust ammonia)
+
+# Import
+PyYAML==6.0.4
+
+# Tests
+pytest==9.2.0
+httpx==0.28.1

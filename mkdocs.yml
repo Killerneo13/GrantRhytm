@@ -1,0 +1,47 @@
+site_name: Qadam — книга проекта
+site_description: Учебная документация SAT-платформы Qadam (PostgreSQL + FastAPI + React)
+docs_dir: docs
+repo_url: ""
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: blue
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+plugins:
+  - search:
+      lang:
+        - ru
+        - en
+nav:
+  - "1. Введение": index.md
+  - "4. БД: модель данных": 04-database-model.md
+  - "5. БД: продвинутые объекты": 05-database-advanced.md
+  - "6. Работа в pgAdmin 4": 06-pgadmin.md
+  - "Принятые решения": decisions.md
+  - "Журнал изменений": changelog.md
