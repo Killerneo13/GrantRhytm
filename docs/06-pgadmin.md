@@ -37,7 +37,7 @@ Servers → Local PostgreSQL
 │               ├── Materialized Views    ← mv_leaderboard_weekly
 │               ├── Procedures            ← finish_test_attempt
 │               ├── Sequences             ← счётчики IDENTITY (users_id_seq, …)
-│               ├── Tables (29)
+│               ├── Tables (28)
 │               │   └── questions
 │               │       ├── Columns
 │               │       ├── Constraints   ← PK, FK, UNIQUE, CHECK (ck_questions_spr_answers)
@@ -70,7 +70,7 @@ Servers → Local PostgreSQL
 
 | № | Что показывает | Что сказать |
 |---|---|---|
-| 1 | число строк в каждой таблице | база заполнена, 29 таблиц |
+| 1 | число строк в каждой таблице | база заполнена, 28 таблиц |
 | 2 | JOIN четырёх таблиц | связь вопрос → навык → домен → раздел |
 | 3 | GROUP BY / HAVING / FILTER | распределение вопросов по сложности |
 | 4 | представление `v_question_stats` | самые трудные вопросы |

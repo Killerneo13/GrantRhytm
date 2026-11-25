@@ -20,6 +20,9 @@ nh3==0.3.8                      # HTML sanitizer (Rust ammonia)
 # Import
 PyYAML==6.0.4
 
+# Time zones on Windows (zoneinfo needs a tz database there)
+tzdata==2026.6
+
 # Tests
 pytest==9.2.0
 httpx==0.28.1

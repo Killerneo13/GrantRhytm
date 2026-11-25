@@ -9,7 +9,7 @@
 |---|---|
 | `00_reset.sql` | `DROP SCHEMA sat CASCADE; CREATE SCHEMA sat;` — чистый старт |
 | `01_extensions_types.sql` | расширения `pg_trgm`, `pgcrypto` и 12 ENUM-типов |
-| `02_tables.sql` | 29 таблиц с первичными и внешними ключами и CHECK-ограничениями |
+| `02_tables.sql` | 28 таблиц с первичными и внешними ключами и CHECK-ограничениями |
 | `03_indexes.sql` | индексы (кроме тех, что создаются автоматически для PK и UNIQUE) |
 | `04_functions_triggers.sql` | функции, процедура `finish_test_attempt`, триггеры |
 | `05_views.sql` | 5 представлений и материализованное представление рейтинга |

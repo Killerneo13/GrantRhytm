@@ -40,8 +40,10 @@ plugins:
         - en
 nav:
   - "1. Введение": index.md
+  - "3. Архитектура": 03-architecture.md
   - "4. БД: модель данных": 04-database-model.md
   - "5. БД: продвинутые объекты": 05-database-advanced.md
   - "6. Работа в pgAdmin 4": 06-pgadmin.md
+  - "8. Backend": 08-backend.md
   - "Принятые решения": decisions.md
   - "Журнал изменений": changelog.md
